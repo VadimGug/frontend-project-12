@@ -6,7 +6,7 @@
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/frontend
 Как это должно работать: https://files.hexlet.app/a/ose685
-
+https://hexlet-chat-vadimgug.onrender.com
 
 ## Стек
 
