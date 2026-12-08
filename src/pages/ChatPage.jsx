@@ -1,5 +1,5 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useEffect, useRef } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AppShell,
   Group,
@@ -15,15 +15,23 @@ import {
   Center,
   Loader,
 } from '@mantine/core';
+import { useForm } from '@mantine/form';
 import useAuthStore from '../store/authStore.js';
 import useUiStore from '../store/uiStore.js';
-import { fetchChannels, fetchMessages } from '../api/chatApi.js';
+import { useSocket } from '../context/SocketContext.js';
+import { fetchChannels, fetchMessages, sendMessage } from '../api/chatApi.js';
 
 const ChatPage = () => {
   const token = useAuthStore((state) => state.token);
+  const username = useAuthStore((state) => state.username);
   const logOut = useAuthStore((state) => state.logOut);
   const currentChannelId = useUiStore((state) => state.currentChannelId);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+
+  const socket = useSocket();
+  const queryClient = useQueryClient();
+  const inputRef = useRef(null);
+  const messagesEndRef = useRef(null);
 
   const {
     data: channels = [],
@@ -44,6 +52,66 @@ const ChatPage = () => {
   const activeChannel = channels.find((ch) => ch.id === currentChannelId) || channels[0];
   const activeChannelId = activeChannel?.id || currentChannelId;
   const currentMessages = messages.filter((msg) => msg.channelId === activeChannelId);
+
+  const form = useForm({
+    initialValues: {
+      body: '',
+    },
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: (newMessage) => sendMessage({ token, message: newMessage }),
+    onSuccess: (createdMessage) => {
+      form.reset();
+      queryClient.setQueryData(['messages'], (oldMessages = []) => {
+        if (oldMessages.some((msg) => msg.id === createdMessage.id)) {
+          return oldMessages;
+        }
+        return [...oldMessages, createdMessage];
+      });
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
+    },
+  });
+
+  useEffect(() => {
+    if (!socket) return undefined;
+
+    const handleNewMessage = (payload) => {
+      queryClient.setQueryData(['messages'], (oldMessages = []) => {
+        if (oldMessages.some((msg) => msg.id === payload.id)) {
+          return oldMessages;
+        }
+        return [...oldMessages, payload];
+      });
+    };
+
+    socket.on('newMessage', handleNewMessage);
+
+    return () => {
+      socket.off('newMessage', handleNewMessage);
+    };
+  }, [socket, queryClient]);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [activeChannelId]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [currentMessages.length]);
+
+  const handleSubmit = ({ body }) => {
+    const trimmed = body.trim();
+    if (!trimmed) return;
+
+    sendMessageMutation.mutate({
+      body: trimmed,
+      channelId: activeChannelId,
+      username,
+    });
+  };
 
   if (isChannelsLoading || isMessagesLoading) {
     return (
@@ -112,17 +180,27 @@ const ChatPage = () => {
                         <Text span>{msg.body}</Text>
                       </div>
                     ))}
+                    <div ref={messagesEndRef} />
                   </Stack>
                 </ScrollArea>
 
-                <form onSubmit={(e) => e.preventDefault()}>
+                <form onSubmit={form.onSubmit(handleSubmit)}>
                   <Group gap="xs">
                     <TextInput
+                      ref={inputRef}
                       placeholder="Введите сообщение..."
                       aria-label="Новое сообщение"
                       style={{ flex: 1 }}
+                      disabled={sendMessageMutation.isPending}
+                      {...form.getInputProps('body')}
                     />
-                    <Button type="submit">Отправить</Button>
+                    <Button
+                      type="submit"
+                      loading={sendMessageMutation.isPending}
+                      disabled={!form.values.body.trim()}
+                    >
+                      Отправить
+                    </Button>
                   </Group>
                 </form>
               </Stack>
