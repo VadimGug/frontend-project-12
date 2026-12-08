@@ -20,3 +20,18 @@ export const sendMessage = async ({ token, message }) => {
   const { data } = await axios.post('/api/v1/messages', message, getAuthHeader(token));
   return data;
 };
+
+export const addChannel = async ({ token, name }) => {
+  const { data } = await axios.post('/api/v1/channels', { name }, getAuthHeader(token));
+  return data;
+};
+
+export const renameChannel = async ({ token, id, name }) => {
+  const { data } = await axios.patch(`/api/v1/channels/${id}`, { name }, getAuthHeader(token));
+  return data;
+};
+
+export const removeChannel = async ({ token, id }) => {
+  const { data } = await axios.delete(`/api/v1/channels/${id}`, getAuthHeader(token));
+  return data;
+};

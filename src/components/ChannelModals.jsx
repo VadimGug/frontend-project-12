@@ -1,0 +1,204 @@
+import React, { useEffect, useRef } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Modal,
+  TextInput,
+  Button,
+  Group,
+  Text,
+  Stack,
+} from '@mantine/core';
+import { useForm } from '@mantine/form';
+import useAuthStore from '../store/authStore.js';
+import useUiStore, { defaultChannelId } from '../store/uiStore.js';
+import { addChannel, renameChannel, removeChannel } from '../api/chatApi.js';
+
+const getChannelValidation = (existingNames) => ({
+  name: (value) => {
+    const trimmed = value.trim();
+    if (trimmed.length < 3 || trimmed.length > 20) {
+      return 'От 3 до 20 символов';
+    }
+    if (existingNames.includes(trimmed)) {
+      return 'Должно быть уникальным';
+    }
+    return null;
+  },
+});
+
+const AddChannelModal = ({ channels, onClose }) => {
+  const token = useAuthStore((state) => state.token);
+  const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+  const queryClient = useQueryClient();
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    setTimeout(() => inputRef.current?.focus(), 0);
+  }, []);
+
+  const existingNames = channels.map((ch) => ch.name);
+
+  const form = useForm({
+    initialValues: { name: '' },
+    validate: getChannelValidation(existingNames),
+  });
+
+  const mutation = useMutation({
+    mutationFn: ({ name }) => addChannel({ token, name: name.trim() }),
+    onSuccess: (createdChannel) => {
+      queryClient.setQueryData(['channels'], (old = []) => (
+        old.some((ch) => ch.id === createdChannel.id) ? old : [...old, createdChannel]
+      ));
+      setCurrentChannelId(createdChannel.id);
+      onClose();
+    },
+  });
+
+  return (
+    <Modal opened onClose={onClose} title="Добавить канал" centered>
+      <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
+        <Stack>
+          <TextInput
+            ref={inputRef}
+            label="Имя канала"
+            aria-label="Имя канала"
+            disabled={mutation.isPending}
+            {...form.getInputProps('name')}
+          />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
+              Отменить
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Отправить
+            </Button>
+          </Group>
+        </Stack>
+      </form>
+    </Modal>
+  );
+};
+
+const RenameChannelModal = ({ channels, channelId, onClose }) => {
+  const token = useAuthStore((state) => state.token);
+  const queryClient = useQueryClient();
+  const inputRef = useRef(null);
+
+  const targetChannel = channels.find((ch) => ch.id === channelId);
+  const existingNames = channels
+    .filter((ch) => ch.id !== channelId)
+    .map((ch) => ch.name);
+
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }, 0);
+  }, []);
+
+  const form = useForm({
+    initialValues: { name: targetChannel?.name || '' },
+    validate: getChannelValidation(existingNames),
+  });
+
+  const mutation = useMutation({
+    mutationFn: ({ name }) => renameChannel({ token, id: channelId, name: name.trim() }),
+    onSuccess: (updatedChannel) => {
+      queryClient.setQueryData(['channels'], (old = []) => (
+        old.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch))
+      ));
+      onClose();
+    },
+  });
+
+  return (
+    <Modal opened onClose={onClose} title="Переименовать канал" centered>
+      <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
+        <Stack>
+          <TextInput
+            ref={inputRef}
+            label="Имя канала"
+            aria-label="Имя канала"
+            disabled={mutation.isPending}
+            {...form.getInputProps('name')}
+          />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
+              Отменить
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Отправить
+            </Button>
+          </Group>
+        </Stack>
+      </form>
+    </Modal>
+  );
+};
+
+const RemoveChannelModal = ({ channelId, onClose }) => {
+  const token = useAuthStore((state) => state.token);
+  const currentChannelId = useUiStore((state) => state.currentChannelId);
+  const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: () => removeChannel({ token, id: channelId }),
+    onSuccess: () => {
+      queryClient.setQueryData(['channels'], (old = []) => (
+        old.filter((ch) => ch.id !== channelId)
+      ));
+      queryClient.setQueryData(['messages'], (old = []) => (
+        old.filter((msg) => msg.channelId !== channelId)
+      ));
+      if (currentChannelId === channelId) {
+        setCurrentChannelId(defaultChannelId);
+      }
+      onClose();
+    },
+  });
+
+  return (
+    <Modal opened onClose={onClose} title="Удалить канал" centered>
+      <Stack>
+        <Text>Уверены?</Text>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
+            Отменить
+          </Button>
+          <Button
+            color="red"
+            onClick={() => mutation.mutate()}
+            loading={mutation.isPending}
+          >
+            Удалить
+          </Button>
+        </Group>
+      </Stack>
+    </Modal>
+  );
+};
+
+const ChannelModals = ({ channels }) => {
+  const modalInfo = useUiStore((state) => state.modalInfo);
+  const closeModal = useUiStore((state) => state.closeModal);
+
+  if (modalInfo.type === 'adding') {
+    return <AddChannelModal channels={channels} onClose={closeModal} />;
+  }
+  if (modalInfo.type === 'renaming') {
+    return (
+      <RenameChannelModal
+        channels={channels}
+        channelId={modalInfo.channelId}
+        onClose={closeModal}
+      />
+    );
+  }
+  if (modalInfo.type === 'removing') {
+    return <RemoveChannelModal channelId={modalInfo.channelId} onClose={closeModal} />;
+  }
+  return null;
+};
+
+export default ChannelModals;
