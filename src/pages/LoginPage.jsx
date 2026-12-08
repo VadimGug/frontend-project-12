@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
   Container,
@@ -10,6 +10,8 @@ import {
   Button,
   Stack,
   Alert,
+  Text,
+  Anchor,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import useAuthStore from '../store/authStore.js';
@@ -88,6 +90,13 @@ const LoginPage = () => {
             </Button>
           </Stack>
         </form>
+
+        <Text ta="center" mt="md" size="sm">
+          Нет аккаунта?{' '}
+          <Anchor component={Link} to="/signup">
+            Регистрация
+          </Anchor>
+        </Text>
       </Paper>
     </Container>
   );

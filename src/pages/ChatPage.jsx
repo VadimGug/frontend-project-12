@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  AppShell,
+  Container,
   Group,
-  Title,
   Button,
   ActionIcon,
   Menu,
@@ -27,7 +26,6 @@ import ChannelModals from '../components/ChannelModals.jsx';
 const ChatPage = () => {
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
-  const logOut = useAuthStore((state) => state.logOut);
   const currentChannelId = useUiStore((state) => state.currentChannelId);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
   const openModal = useUiStore((state) => state.openModal);
@@ -153,17 +151,7 @@ const ChatPage = () => {
   }
 
   return (
-    <AppShell header={{ height: 60 }} padding="md">
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Title order={3}>Hexlet Chat</Title>
-          <Button variant="outline" onClick={logOut}>
-            Выйти
-          </Button>
-        </Group>
-      </AppShell.Header>
-
-      <AppShell.Main>
+  <Container fluid p="md">
         <Paper withBorder shadow="sm" radius="md" h="calc(100vh - 92px)">
           <Grid h="100%" gutter={0}>
             {/* Левая колонка: список каналов */}
@@ -281,10 +269,10 @@ const ChatPage = () => {
             </Grid.Col>
           </Grid>
         </Paper>
-      </AppShell.Main>
 
       <ChannelModals channels={channels} />
-    </AppShell>
+      </Container>
+
   );
 };
 
