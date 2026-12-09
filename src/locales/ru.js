@@ -1,5 +1,12 @@
 export default {
   translation: {
+    notifications: {
+      channelCreated: 'Канал создан',
+      channelRenamed: 'Канал переименован',
+      channelRemoved: 'Канал удалён',
+      networkError: 'Ошибка соединения',
+      dataLoadError: 'Ошибка загрузки данных',
+    },
     navbar: {
       brand: 'Hexlet Chat',
       logout: 'Выйти',

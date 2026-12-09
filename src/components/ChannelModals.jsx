@@ -10,6 +10,7 @@ import {
   Stack,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 import useUiStore, { defaultChannelId } from '../store/uiStore.js';
 import { addChannel, renameChannel, removeChannel } from '../api/chatApi.js';
@@ -52,7 +53,17 @@ const AddChannelModal = ({ channels, onClose }) => {
         old.some((ch) => ch.id === createdChannel.id) ? old : [...old, createdChannel]
       ));
       setCurrentChannelId(createdChannel.id);
+      notifications.show({
+        color: 'green',
+        message: t('notifications.channelCreated'),
+      });
       onClose();
+    },
+    onError: () => {
+      notifications.show({
+        color: 'red',
+        message: t('notifications.networkError'),
+      });
     },
   });
 
@@ -110,7 +121,17 @@ const RenameChannelModal = ({ channels, channelId, onClose }) => {
       queryClient.setQueryData(['channels'], (old = []) => (
         old.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch))
       ));
+      notifications.show({
+        color: 'green',
+        message: t('notifications.channelRenamed'),
+      });
       onClose();
+    },
+    onError: () => {
+      notifications.show({
+        color: 'red',
+        message: t('notifications.networkError'),
+      });
     },
   });
 
@@ -158,7 +179,17 @@ const RemoveChannelModal = ({ channelId, onClose }) => {
       if (currentChannelId === channelId) {
         setCurrentChannelId(defaultChannelId);
       }
+      notifications.show({
+        color: 'green',
+        message: t('notifications.channelRemoved'),
+      });
       onClose();
+    },
+    onError: () => {
+      notifications.show({
+        color: 'red',
+        message: t('notifications.networkError'),
+      });
     },
   });
 

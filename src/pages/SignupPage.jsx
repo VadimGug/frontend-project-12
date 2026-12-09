@@ -13,6 +13,7 @@ import {
   Alert,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 
 const SignupPage = () => {
@@ -73,7 +74,10 @@ const SignupPage = () => {
         setRegistrationFailed(true);
         inputRef.current?.select();
       } else {
-        throw err;
+        notifications.show({
+          color: 'red',
+          message: t('notifications.networkError'),
+        });
       }
     }
   };

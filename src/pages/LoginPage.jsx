@@ -15,6 +15,7 @@ import {
   Anchor,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 
 const LoginPage = () => {
@@ -46,7 +47,10 @@ const LoginPage = () => {
         setAuthFailed(true);
         inputRef.current?.select();
       } else {
-        throw err;
+        notifications.show({
+          color: 'red',
+          message: t('notifications.networkError'),
+        });
       }
     }
   };

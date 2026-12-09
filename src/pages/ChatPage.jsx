@@ -18,6 +18,7 @@ import {
   Loader,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 import useUiStore, { defaultChannelId } from '../store/uiStore.js';
 import { useSocket } from '../context/SocketContext.js';
@@ -40,6 +41,7 @@ const ChatPage = () => {
   const {
     data: channels = [],
     isLoading: isChannelsLoading,
+    isError: isChannelsError,
   } = useQuery({
     queryKey: ['channels'],
     queryFn: () => fetchChannels(token),
@@ -48,10 +50,20 @@ const ChatPage = () => {
   const {
     data: messages = [],
     isLoading: isMessagesLoading,
+    isError: isMessagesError,
   } = useQuery({
     queryKey: ['messages'],
     queryFn: () => fetchMessages(token),
   });
+
+  useEffect(() => {
+    if (isChannelsError || isMessagesError) {
+      notifications.show({
+        color: 'red',
+        message: t('notifications.dataLoadError'),
+      });
+    }
+  }, [isChannelsError, isMessagesError, t]);
 
   const activeChannel = channels.find((ch) => ch.id === currentChannelId) || channels[0];
   const activeChannelId = activeChannel?.id || currentChannelId;
@@ -76,6 +88,12 @@ const ChatPage = () => {
       setTimeout(() => {
         inputRef.current?.focus();
       }, 0);
+    },
+    onError: () => {
+      notifications.show({
+        color: 'red',
+        message: t('notifications.networkError'),
+      });
     },
   });
 
