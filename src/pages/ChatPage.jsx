@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Container,
@@ -24,6 +25,7 @@ import { fetchChannels, fetchMessages, sendMessage } from '../api/chatApi.js';
 import ChannelModals from '../components/ChannelModals.jsx';
 
 const ChatPage = () => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
   const currentChannelId = useUiStore((state) => state.currentChannelId);
@@ -151,128 +153,127 @@ const ChatPage = () => {
   }
 
   return (
-  <Container fluid p="md">
-        <Paper withBorder shadow="sm" radius="md" h="calc(100vh - 92px)">
-          <Grid h="100%" gutter={0}>
-            {/* Левая колонка: список каналов */}
-            <Grid.Col
-              span={{ base: 4, sm: 3 }}
-              style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}
-            >
-              <Stack p="md" gap="xs">
-                <Group justify="space-between">
-                  <Text fw={700} size="sm" c="dimmed">
-                    Каналы
-                  </Text>
-                  <ActionIcon
-                    variant="subtle"
-                    size="sm"
-                    aria-label="Добавить канал"
-                    onClick={() => openModal('adding')}
-                  >
-                    +
-                  </ActionIcon>
-                </Group>
+    <Container fluid p="md">
+      <Paper withBorder shadow="sm" radius="md" h="calc(100vh - 92px)">
+        <Grid h="100%" gutter={0}>
+          {/* Левая колонка: список каналов */}
+          <Grid.Col
+            span={{ base: 4, sm: 3 }}
+            style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}
+          >
+            <Stack p="md" gap="xs">
+              <Group justify="space-between">
+                <Text fw={700} size="sm" c="dimmed">
+                  {t('chat.channelsTitle')}
+                </Text>
+                <ActionIcon
+                  variant="subtle"
+                  size="sm"
+                  aria-label={t('chat.addChannelLabel')}
+                  onClick={() => openModal('adding')}
+                >
+                  +
+                </ActionIcon>
+              </Group>
 
-                <ScrollArea h="calc(100vh - 160px)">
-                  {channels.map((channel) => (
-                    <Group key={channel.id} gap={4} wrap="nowrap">
-                      <NavLink
-                        label={(
-                          <Text truncate="end" size="sm">
-                            {`# ${channel.name}`}
-                          </Text>
-                        )}
-                        active={channel.id === activeChannelId}
-                        onClick={() => setCurrentChannelId(channel.id)}
-                        variant="filled"
-                        style={{ flex: 1, minWidth: 0 }}
-                      />
-                      {channel.removable && (
-                        <Menu position="bottom-end" withinPortal>
-                          <Menu.Target>
-                            <ActionIcon
-                              variant="subtle"
-                              color="gray"
-                              aria-label="Управление каналом"
-                            >
-                              ⋮
-                            </ActionIcon>
-                          </Menu.Target>
-                          <Menu.Dropdown>
-                            <Menu.Item
-                              color="red"
-                              onClick={() => openModal('removing', channel.id)}
-                            >
-                              Удалить
-                            </Menu.Item>
-                            <Menu.Item
-                              onClick={() => openModal('renaming', channel.id)}
-                            >
-                              Переименовать
-                            </Menu.Item>
-                          </Menu.Dropdown>
-                        </Menu>
-                      )}
-                    </Group>
-                  ))}
-                </ScrollArea>
-              </Stack>
-            </Grid.Col>
-
-            {/* Правая колонка: сообщения и форма */}
-            <Grid.Col span={{ base: 8, sm: 9 }}>
-              <Stack h="100%" justify="space-between" p="md">
-                <div>
-                  <Text fw={700} truncate="end">
-                    {`# ${activeChannel?.name || ''}`}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {`${currentMessages.length} сообщений`}
-                  </Text>
-                </div>
-
-                <ScrollArea style={{ flex: 1 }}>
-                  <Stack gap="xs">
-                    {currentMessages.map((msg) => (
-                      <div key={msg.id} style={{ overflowWrap: 'anywhere' }}>
-                        <Text span fw={700}>
-                          {`${msg.username}: `}
+              <ScrollArea h="calc(100vh - 160px)">
+                {channels.map((channel) => (
+                  <Group key={channel.id} gap={4} wrap="nowrap">
+                    <NavLink
+                      label={(
+                        <Text truncate="end" size="sm">
+                          {`# ${channel.name}`}
                         </Text>
-                        <Text span>{msg.body}</Text>
-                      </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-                  </Stack>
-                </ScrollArea>
-
-                <form onSubmit={form.onSubmit(handleSubmit)}>
-                  <Group gap="xs">
-                    <TextInput
-                      ref={inputRef}
-                      placeholder="Введите сообщение..."
-                      aria-label="Новое сообщение"
-                      style={{ flex: 1 }}
-                      disabled={sendMessageMutation.isPending}
-                      {...form.getInputProps('body')}
+                      )}
+                      active={channel.id === activeChannelId}
+                      onClick={() => setCurrentChannelId(channel.id)}
+                      variant="filled"
+                      style={{ flex: 1, minWidth: 0 }}
                     />
-                    <Button
-                      type="submit"
-                      loading={sendMessageMutation.isPending}
-                      disabled={!form.values.body.trim()}
-                    >
-                      Отправить
-                    </Button>
+                    {channel.removable && (
+                      <Menu position="bottom-end" withinPortal>
+                        <Menu.Target>
+                          <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            aria-label={t('chat.channelMenuLabel')}
+                          >
+                            ⋮
+                          </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item
+                            color="red"
+                            onClick={() => openModal('removing', channel.id)}
+                          >
+                            {t('chat.removeChannel')}
+                          </Menu.Item>
+                          <Menu.Item
+                            onClick={() => openModal('renaming', channel.id)}
+                          >
+                            {t('chat.renameChannel')}
+                          </Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
+                    )}
                   </Group>
-                </form>
-              </Stack>
-            </Grid.Col>
-          </Grid>
-        </Paper>
+                ))}
+              </ScrollArea>
+            </Stack>
+          </Grid.Col>
+
+          {/* Правая колонка: сообщения и форма */}
+          <Grid.Col span={{ base: 8, sm: 9 }}>
+            <Stack h="100%" justify="space-between" p="md">
+              <div>
+                <Text fw={700} truncate="end">
+                  {`# ${activeChannel?.name || ''}`}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {t('chat.messagesCount', { count: currentMessages.length })}
+                </Text>
+              </div>
+
+              <ScrollArea style={{ flex: 1 }}>
+                <Stack gap="xs">
+                  {currentMessages.map((msg) => (
+                    <div key={msg.id} style={{ overflowWrap: 'anywhere' }}>
+                      <Text span fw={700}>
+                        {`${msg.username}: `}
+                      </Text>
+                      <Text span>{msg.body}</Text>
+                    </div>
+                  ))}
+                  <div ref={messagesEndRef} />
+                </Stack>
+              </ScrollArea>
+
+              <form onSubmit={form.onSubmit(handleSubmit)}>
+                <Group gap="xs">
+                  <TextInput
+                    ref={inputRef}
+                    placeholder={t('chat.messagePlaceholder')}
+                    aria-label={t('chat.messageAriaLabel')}
+                    style={{ flex: 1 }}
+                    disabled={sendMessageMutation.isPending}
+                    {...form.getInputProps('body')}
+                  />
+                  <Button
+                    type="submit"
+                    loading={sendMessageMutation.isPending}
+                    disabled={!form.values.body.trim()}
+                  >
+                    {t('chat.send')}
+                  </Button>
+                </Group>
+              </form>
+            </Stack>
+          </Grid.Col>
+        </Grid>
+      </Paper>
 
       <ChannelModals channels={channels} />
-      </Container>
-
+    </Container>
   );
 };
 

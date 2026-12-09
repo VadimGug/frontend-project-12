@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Group, Anchor, Button, Paper } from '@mantine/core';
 import useAuthStore from '../store/authStore.js';
 
 const Navbar = () => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const logOut = useAuthStore((state) => state.logOut);
 
@@ -18,12 +20,12 @@ const Navbar = () => {
           underline="never"
           c="inherit"
         >
-          Hexlet Chat
+          {t('navbar.brand')}
         </Anchor>
 
         {token && (
           <Button variant="outline" onClick={logOut}>
-            Выйти
+            {t('navbar.logout')}
           </Button>
         )}
       </Group>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Modal,
@@ -13,20 +14,21 @@ import useAuthStore from '../store/authStore.js';
 import useUiStore, { defaultChannelId } from '../store/uiStore.js';
 import { addChannel, renameChannel, removeChannel } from '../api/chatApi.js';
 
-const getChannelValidation = (existingNames) => ({
+const getChannelValidation = (existingNames, t) => ({
   name: (value) => {
     const trimmed = value.trim();
     if (trimmed.length < 3 || trimmed.length > 20) {
-      return 'От 3 до 20 символов';
+      return t('validation.channelLength');
     }
     if (existingNames.includes(trimmed)) {
-      return 'Должно быть уникальным';
+      return t('validation.channelUnique');
     }
     return null;
   },
 });
 
 const AddChannelModal = ({ channels, onClose }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
   const queryClient = useQueryClient();
@@ -40,7 +42,7 @@ const AddChannelModal = ({ channels, onClose }) => {
 
   const form = useForm({
     initialValues: { name: '' },
-    validate: getChannelValidation(existingNames),
+    validate: getChannelValidation(existingNames, t),
   });
 
   const mutation = useMutation({
@@ -55,22 +57,22 @@ const AddChannelModal = ({ channels, onClose }) => {
   });
 
   return (
-    <Modal opened onClose={onClose} title="Добавить канал" centered>
+    <Modal opened onClose={onClose} title={t('modals.addTitle')} centered>
       <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
         <Stack>
           <TextInput
             ref={inputRef}
-            label="Имя канала"
-            aria-label="Имя канала"
+            label={t('modals.channelNameLabel')}
+            aria-label={t('modals.channelNameLabel')}
             disabled={mutation.isPending}
             {...form.getInputProps('name')}
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
-              Отменить
+              {t('modals.cancel')}
             </Button>
             <Button type="submit" loading={mutation.isPending}>
-              Отправить
+              {t('modals.submit')}
             </Button>
           </Group>
         </Stack>
@@ -80,6 +82,7 @@ const AddChannelModal = ({ channels, onClose }) => {
 };
 
 const RenameChannelModal = ({ channels, channelId, onClose }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
   const inputRef = useRef(null);
@@ -98,7 +101,7 @@ const RenameChannelModal = ({ channels, channelId, onClose }) => {
 
   const form = useForm({
     initialValues: { name: targetChannel?.name || '' },
-    validate: getChannelValidation(existingNames),
+    validate: getChannelValidation(existingNames, t),
   });
 
   const mutation = useMutation({
@@ -112,22 +115,22 @@ const RenameChannelModal = ({ channels, channelId, onClose }) => {
   });
 
   return (
-    <Modal opened onClose={onClose} title="Переименовать канал" centered>
+    <Modal opened onClose={onClose} title={t('modals.renameTitle')} centered>
       <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
         <Stack>
           <TextInput
             ref={inputRef}
-            label="Имя канала"
-            aria-label="Имя канала"
+            label={t('modals.channelNameLabel')}
+            aria-label={t('modals.channelNameLabel')}
             disabled={mutation.isPending}
             {...form.getInputProps('name')}
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
-              Отменить
+              {t('modals.cancel')}
             </Button>
             <Button type="submit" loading={mutation.isPending}>
-              Отправить
+              {t('modals.submit')}
             </Button>
           </Group>
         </Stack>
@@ -137,6 +140,7 @@ const RenameChannelModal = ({ channels, channelId, onClose }) => {
 };
 
 const RemoveChannelModal = ({ channelId, onClose }) => {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const currentChannelId = useUiStore((state) => state.currentChannelId);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
@@ -159,19 +163,19 @@ const RemoveChannelModal = ({ channelId, onClose }) => {
   });
 
   return (
-    <Modal opened onClose={onClose} title="Удалить канал" centered>
+    <Modal opened onClose={onClose} title={t('modals.removeTitle')} centered>
       <Stack>
-        <Text>Уверены?</Text>
+        <Text>{t('modals.confirmRemove')}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
-            Отменить
+            {t('modals.cancel')}
           </Button>
           <Button
             color="red"
             onClick={() => mutation.mutate()}
             loading={mutation.isPending}
           >
-            Удалить
+            {t('modals.remove')}
           </Button>
         </Group>
       </Stack>

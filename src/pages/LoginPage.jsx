@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import {
   Container,
@@ -17,6 +18,7 @@ import { useForm } from '@mantine/form';
 import useAuthStore from '../store/authStore.js';
 
 const LoginPage = () => {
+  const { t } = useTranslation();
   const [authFailed, setAuthFailed] = useState(false);
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -52,7 +54,7 @@ const LoginPage = () => {
   return (
     <Container size={420} my={40}>
       <Title ta="center" mb="lg">
-        Войти
+        {t('login.title')}
       </Title>
 
       <Paper withBorder shadow="md" p={30} radius="md">
@@ -60,16 +62,16 @@ const LoginPage = () => {
           <Stack>
             <TextInput
               ref={inputRef}
-              label="Ваш ник"
-              placeholder="Ваш ник"
+              label={t('login.username')}
+              placeholder={t('login.username')}
               required
               error={authFailed}
               disabled={form.isSubmitting}
               {...form.getInputProps('username')}
             />
             <PasswordInput
-              label="Пароль"
-              placeholder="Пароль"
+              label={t('login.password')}
+              placeholder={t('login.password')}
               required
               error={authFailed}
               disabled={form.isSubmitting}
@@ -77,7 +79,7 @@ const LoginPage = () => {
             />
             {authFailed && (
               <Alert color="red" variant="light">
-                Неверные имя пользователя или пароль
+                {t('login.authFailed')}
               </Alert>
             )}
             <Button
@@ -86,15 +88,15 @@ const LoginPage = () => {
               mt="md"
               loading={form.isSubmitting}
             >
-              Войти
+              {t('login.submit')}
             </Button>
           </Stack>
         </form>
 
         <Text ta="center" mt="md" size="sm">
-          Нет аккаунта?{' '}
+          {`${t('login.noAccount')} `}
           <Anchor component={Link} to="/signup">
-            Регистрация
+            {t('login.signupLink')}
           </Anchor>
         </Text>
       </Paper>
