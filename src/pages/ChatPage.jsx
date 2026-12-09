@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import filter from 'leo-profanity';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -156,7 +157,7 @@ const ChatPage = () => {
     if (!trimmed) return;
 
     sendMessageMutation.mutate({
-      body: trimmed,
+      body: filter.clean(trimmed),
       channelId: activeChannelId,
       username,
     });

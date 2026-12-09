@@ -1,6 +1,7 @@
 import React from 'react';
 import i18next from 'i18next';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
+import filter from 'leo-profanity';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,6 +12,9 @@ import SocketContext from './context/SocketContext.js';
 import ru from './locales/ru.js';
 
 const init = async (socket) => {
+  filter.add(filter.getDictionary('en'));
+  filter.add(filter.getDictionary('ru'));
+
   const i18n = i18next.createInstance();
   await i18n
     .use(initReactI18next)

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import filter from 'leo-profanity';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -47,7 +48,7 @@ const AddChannelModal = ({ channels, onClose }) => {
   });
 
   const mutation = useMutation({
-    mutationFn: ({ name }) => addChannel({ token, name: name.trim() }),
+    mutationFn: ({ name }) => addChannel({ token, name: filter.clean(name.trim()) }),
     onSuccess: (createdChannel) => {
       queryClient.setQueryData(['channels'], (old = []) => (
         old.some((ch) => ch.id === createdChannel.id) ? old : [...old, createdChannel]
@@ -116,7 +117,7 @@ const RenameChannelModal = ({ channels, channelId, onClose }) => {
   });
 
   const mutation = useMutation({
-    mutationFn: ({ name }) => renameChannel({ token, id: channelId, name: name.trim() }),
+    mutationFn: ({ name }) => renameChannel({ token, id: channelId, name: filter.clean(name.trim()) }),
     onSuccess: (updatedChannel) => {
       queryClient.setQueryData(['channels'], (old = []) => (
         old.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch))
