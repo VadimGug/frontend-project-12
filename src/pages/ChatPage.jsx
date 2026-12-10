@@ -11,7 +11,6 @@ import {
   Grid,
   Stack,
   Text,
-  NavLink,
   Paper,
   ScrollArea,
   TextInput,
@@ -190,58 +189,60 @@ const ChatPage = () => {
                 <Text fw={700} size="sm" c="dimmed">
                   {t('chat.channelsTitle')}
                 </Text>
-                <ActionIcon
+                <Button
                   variant="subtle"
-                  size="sm"
-                  aria-label={t('chat.addChannelLabel')}
+                  size="xs"
                   onClick={() => openModal('adding')}
                 >
                   +
-                </ActionIcon>
+                </Button>
               </Group>
 
               <ScrollArea h="calc(100vh - 160px)">
-                {channels.map((channel) => (
-                  <Group key={channel.id} gap={4} wrap="nowrap">
-                    <NavLink
-                      label={(
+                <Stack gap={4}>
+                  {channels.map((channel) => (
+                    <Group key={channel.id} gap={4} wrap="nowrap">
+                      <Button
+                        fullWidth
+                        justify="flex-start"
+                        variant={channel.id === activeChannelId ? 'filled' : 'subtle'}
+                        color={channel.id === activeChannelId ? 'blue' : 'gray'}
+                        onClick={() => setCurrentChannelId(channel.id)}
+                        style={{ flex: 1, minWidth: 0 }}
+                      >
                         <Text truncate="end" size="sm">
                           {`# ${channel.name}`}
                         </Text>
+                      </Button>
+                      {channel.removable && (
+                        <Menu position="bottom-end" withinPortal>
+                          <Menu.Target>
+                            <ActionIcon
+                              variant="subtle"
+                              color="gray"
+                              aria-label={t('chat.channelMenuLabel')}
+                            >
+                              ⋮
+                            </ActionIcon>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item
+                              color="red"
+                              onClick={() => openModal('removing', channel.id)}
+                            >
+                              {t('chat.removeChannel')}
+                            </Menu.Item>
+                            <Menu.Item
+                              onClick={() => openModal('renaming', channel.id)}
+                            >
+                              {t('chat.renameChannel')}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
                       )}
-                      active={channel.id === activeChannelId}
-                      onClick={() => setCurrentChannelId(channel.id)}
-                      variant="filled"
-                      style={{ flex: 1, minWidth: 0 }}
-                    />
-                    {channel.removable && (
-                      <Menu position="bottom-end" withinPortal>
-                        <Menu.Target>
-                          <ActionIcon
-                            variant="subtle"
-                            color="gray"
-                            aria-label={t('chat.channelMenuLabel')}
-                          >
-                            ⋮
-                          </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item
-                            color="red"
-                            onClick={() => openModal('removing', channel.id)}
-                          >
-                            {t('chat.removeChannel')}
-                          </Menu.Item>
-                          <Menu.Item
-                            onClick={() => openModal('renaming', channel.id)}
-                          >
-                            {t('chat.renameChannel')}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    )}
-                  </Group>
-                ))}
+                    </Group>
+                  ))}
+                </Stack>
               </ScrollArea>
             </Stack>
           </Grid.Col>
