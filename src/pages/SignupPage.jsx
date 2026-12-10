@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import routes from '../api/routes.js';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -14,6 +13,7 @@ import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 import AuthLayout from '../components/AuthLayout.jsx';
+import routes from '../api/routes.js';
 
 const SignupPage = () => {
   const { t } = useTranslation();
@@ -94,21 +94,20 @@ const SignupPage = () => {
             ref={inputRef}
             label={t('signup.username')}
             placeholder={t('signup.usernamePlaceholder')}
-            required
             disabled={form.isSubmitting}
             {...form.getInputProps('username')}
           />
           <PasswordInput
             label={t('signup.password')}
             placeholder={t('signup.passwordPlaceholder')}
-            required
+            withAsterisk={false}
             disabled={form.isSubmitting}
             {...form.getInputProps('password')}
           />
           <PasswordInput
             label={t('signup.confirmPassword')}
             placeholder={t('signup.confirmPasswordPlaceholder')}
-            required
+            withAsterisk={false}
             disabled={form.isSubmitting}
             {...form.getInputProps('confirmPassword')}
           />
