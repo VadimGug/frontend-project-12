@@ -205,13 +205,15 @@ const ChatPage = () => {
                       <Button
                         fullWidth
                         justify="flex-start"
+                        leftSection="#"
                         variant={channel.id === activeChannelId ? 'filled' : 'subtle'}
                         color={channel.id === activeChannelId ? 'blue' : 'gray'}
                         onClick={() => setCurrentChannelId(channel.id)}
                         style={{ flex: 1, minWidth: 0 }}
                       >
-                        <Text span size="sm"># </Text>
-                        <Text span size="sm" truncate="end">{channel.name}</Text>
+                        <Text truncate="end" size="sm">
+                          {channel.name}
+                        </Text>
                       </Button>
                       {channel.removable && (
                         <Menu position="bottom-end" withinPortal>
