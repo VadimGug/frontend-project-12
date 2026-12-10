@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import routes from '../api/routes.js';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -67,7 +68,7 @@ const SignupPage = () => {
   const handleSubmit = async ({ username, password }) => {
     setRegistrationFailed(false);
     try {
-      const response = await axios.post('/api/v1/signup', {
+      const response = await axios.post(routes.signupPath(), {
         username: username.trim(),
         password,
       });

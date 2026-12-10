@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import routes from '../api/routes.js';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -43,7 +44,7 @@ const LoginPage = () => {
   const handleSubmit = async (values) => {
     setAuthFailed(false);
     try {
-      const response = await axios.post('/api/v1/login', values);
+      const response = await axios.post(routes.loginPath(), values);
       logIn(response.data);
       navigate('/');
     } catch (err) {
