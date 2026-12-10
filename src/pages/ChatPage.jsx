@@ -210,10 +210,8 @@ const ChatPage = () => {
                         onClick={() => setCurrentChannelId(channel.id)}
                         style={{ flex: 1, minWidth: 0 }}
                       >
-                        <Text truncate="end" size="sm">
-                          <Text span># </Text>
-                          <Text span>{channel.name}</Text>
-                        </Text>
+                        <Text span size="sm"># </Text>
+                        <Text span size="sm" truncate="end">{channel.name}</Text>
                       </Button>
                       {channel.removable && (
                         <Menu position="bottom-end" withinPortal>
