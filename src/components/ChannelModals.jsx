@@ -1,5 +1,4 @@
-import React, { useEffect, useRef } from 'react';
-import filter from 'leo-profanity';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -12,52 +11,52 @@ import {
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
+import filter from 'leo-profanity';
 import useAuthStore from '../store/authStore.js';
 import useUiStore, { defaultChannelId } from '../store/uiStore.js';
 import { addChannel, renameChannel, removeChannel } from '../api/chatApi.js';
 
-const getChannelValidation = (existingNames, t) => ({
-  name: (value) => {
-    const trimmed = value.trim();
-    if (trimmed.length < 3 || trimmed.length > 20) {
-      return t('validation.channelLength');
-    }
-    if (existingNames.includes(trimmed)) {
-      return t('validation.channelUnique');
-    }
-    return null;
-  },
-});
-
-const AddChannelModal = ({ channels, onClose }) => {
+const ChannelFormModal = ({
+  title,
+  initialName,
+  existingNames,
+  selectOnFocus = false,
+  mutationFn,
+  onSuccess,
+  onClose,
+}) => {
   const { t } = useTranslation();
-  const token = useAuthStore((state) => state.token);
-  const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
-  const queryClient = useQueryClient();
   const inputRef = useRef(null);
 
   useEffect(() => {
-    setTimeout(() => inputRef.current?.focus(), 0);
-  }, []);
-
-  const existingNames = channels.map((ch) => ch.name);
+    setTimeout(() => {
+      inputRef.current?.focus();
+      if (selectOnFocus) {
+        inputRef.current?.select();
+      }
+    }, 0);
+  }, [selectOnFocus]);
 
   const form = useForm({
-    initialValues: { name: '' },
-    validate: getChannelValidation(existingNames, t),
+    initialValues: { name: initialName },
+    validate: {
+      name: (value) => {
+        const trimmed = value.trim();
+        if (trimmed.length < 3 || trimmed.length > 20) {
+          return t('validation.channelLength');
+        }
+        if (existingNames.includes(trimmed)) {
+          return t('validation.channelUnique');
+        }
+        return null;
+      },
+    },
   });
 
   const mutation = useMutation({
-    mutationFn: ({ name }) => addChannel({ token, name: filter.clean(name.trim()) }),
-    onSuccess: (createdChannel) => {
-      queryClient.setQueryData(['channels'], (old = []) => (
-        old.some((ch) => ch.id === createdChannel.id) ? old : [...old, createdChannel]
-      ));
-      setCurrentChannelId(createdChannel.id);
-      notifications.show({
-        color: 'green',
-        message: t('notifications.channelCreated'),
-      });
+    mutationFn,
+    onSuccess: (data) => {
+      onSuccess(data);
       onClose();
     },
     onError: () => {
@@ -69,7 +68,7 @@ const AddChannelModal = ({ channels, onClose }) => {
   });
 
   return (
-    <Modal opened onClose={onClose} title={t('modals.addTitle')} centered>
+    <Modal opened onClose={onClose} title={title} centered>
       <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
         <Stack>
           <TextInput
@@ -93,71 +92,51 @@ const AddChannelModal = ({ channels, onClose }) => {
   );
 };
 
+const AddChannelModal = ({ channels, onClose }) => {
+  const { t } = useTranslation();
+  const token = useAuthStore((state) => state.token);
+  const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
+  const queryClient = useQueryClient();
+
+  return (
+    <ChannelFormModal
+      title={t('modals.addTitle')}
+      initialName=""
+      existingNames={channels.map((ch) => ch.name)}
+      mutationFn={({ name }) => addChannel({ token, name: filter.clean(name.trim()) })}
+      onSuccess={(createdChannel) => {
+        queryClient.setQueryData(['channels'], (old = []) => (
+          old.some((ch) => ch.id === createdChannel.id) ? old : [...old, createdChannel]
+        ));
+        setCurrentChannelId(createdChannel.id);
+        notifications.show({ color: 'green', message: t('notifications.channelCreated') });
+      }}
+      onClose={onClose}
+    />
+  );
+};
+
 const RenameChannelModal = ({ channels, channelId, onClose }) => {
   const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
-  const inputRef = useRef(null);
-
   const targetChannel = channels.find((ch) => ch.id === channelId);
-  const existingNames = channels
-    .filter((ch) => ch.id !== channelId)
-    .map((ch) => ch.name);
-
-  useEffect(() => {
-    setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }, 0);
-  }, []);
-
-  const form = useForm({
-    initialValues: { name: targetChannel?.name || '' },
-    validate: getChannelValidation(existingNames, t),
-  });
-
-  const mutation = useMutation({
-    mutationFn: ({ name }) => renameChannel({ token, id: channelId, name: filter.clean(name.trim()) }),
-    onSuccess: (updatedChannel) => {
-      queryClient.setQueryData(['channels'], (old = []) => (
-        old.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch))
-      ));
-      notifications.show({
-        color: 'green',
-        message: t('notifications.channelRenamed'),
-      });
-      onClose();
-    },
-    onError: () => {
-      notifications.show({
-        color: 'red',
-        message: t('notifications.networkError'),
-      });
-    },
-  });
 
   return (
-    <Modal opened onClose={onClose} title={t('modals.renameTitle')} centered>
-      <form onSubmit={form.onSubmit((values) => mutation.mutate(values))}>
-        <Stack>
-          <TextInput
-            ref={inputRef}
-            label={t('modals.channelNameLabel')}
-            aria-label={t('modals.channelNameLabel')}
-            disabled={mutation.isPending}
-            {...form.getInputProps('name')}
-          />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
-              {t('modals.cancel')}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {t('modals.submit')}
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Modal>
+    <ChannelFormModal
+      title={t('modals.renameTitle')}
+      initialName={targetChannel?.name || ''}
+      existingNames={channels.filter((ch) => ch.id !== channelId).map((ch) => ch.name)}
+      selectOnFocus
+      mutationFn={({ name }) => renameChannel({ token, id: channelId, name: filter.clean(name.trim()) })}
+      onSuccess={(updatedChannel) => {
+        queryClient.setQueryData(['channels'], (old = []) => (
+          old.map((ch) => (ch.id === updatedChannel.id ? updatedChannel : ch))
+        ));
+        notifications.show({ color: 'green', message: t('notifications.channelRenamed') });
+      }}
+      onClose={onClose}
+    />
   );
 };
 
@@ -180,17 +159,11 @@ const RemoveChannelModal = ({ channelId, onClose }) => {
       if (currentChannelId === channelId) {
         setCurrentChannelId(defaultChannelId);
       }
-      notifications.show({
-        color: 'green',
-        message: t('notifications.channelRemoved'),
-      });
+      notifications.show({ color: 'green', message: t('notifications.channelRemoved') });
       onClose();
     },
     onError: () => {
-      notifications.show({
-        color: 'red',
-        message: t('notifications.networkError'),
-      });
+      notifications.show({ color: 'red', message: t('notifications.networkError') });
     },
   });
 
@@ -202,11 +175,7 @@ const RemoveChannelModal = ({ channelId, onClose }) => {
           <Button variant="default" onClick={onClose} disabled={mutation.isPending}>
             {t('modals.cancel')}
           </Button>
-          <Button
-            color="red"
-            onClick={() => mutation.mutate()}
-            loading={mutation.isPending}
-          >
+          <Button color="red" onClick={() => mutation.mutate()} loading={mutation.isPending}>
             {t('modals.remove')}
           </Button>
         </Group>

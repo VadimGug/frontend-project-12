@@ -1,11 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import {
-  Container,
-  Paper,
-  Title,
   TextInput,
   PasswordInput,
   Button,
@@ -17,6 +14,7 @@ import {
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
+import AuthLayout from '../components/AuthLayout.jsx';
 
 const LoginPage = () => {
   const { t } = useTranslation();
@@ -28,6 +26,12 @@ const LoginPage = () => {
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (authFailed) {
+      inputRef.current?.select();
+    }
+  }, [authFailed]);
 
   const form = useForm({
     initialValues: {
@@ -45,7 +49,6 @@ const LoginPage = () => {
     } catch (err) {
       if (err.response?.status === 401) {
         setAuthFailed(true);
-        inputRef.current?.select();
       } else {
         notifications.show({
           color: 'red',
@@ -56,55 +59,49 @@ const LoginPage = () => {
   };
 
   return (
-    <Container size={420} my={40}>
-      <Title ta="center" mb="lg">
-        {t('login.title')}
-      </Title>
+    <AuthLayout title={t('login.title')}>
+      <form onSubmit={form.onSubmit(handleSubmit)}>
+        <Stack>
+          <TextInput
+            ref={inputRef}
+            label={t('login.username')}
+            placeholder={t('login.username')}
+            required
+            error={authFailed}
+            disabled={form.isSubmitting}
+            {...form.getInputProps('username')}
+          />
+          <PasswordInput
+            label={t('login.password')}
+            placeholder={t('login.password')}
+            required
+            error={authFailed}
+            disabled={form.isSubmitting}
+            {...form.getInputProps('password')}
+          />
+          {authFailed && (
+            <Alert color="red" variant="light">
+              {t('login.authFailed')}
+            </Alert>
+          )}
+          <Button
+            type="submit"
+            fullWidth
+            mt="md"
+            loading={form.isSubmitting}
+          >
+            {t('login.submit')}
+          </Button>
+        </Stack>
+      </form>
 
-      <Paper withBorder shadow="md" p={30} radius="md">
-        <form onSubmit={form.onSubmit(handleSubmit)}>
-          <Stack>
-            <TextInput
-              ref={inputRef}
-              label={t('login.username')}
-              placeholder={t('login.username')}
-              required
-              error={authFailed}
-              disabled={form.isSubmitting}
-              {...form.getInputProps('username')}
-            />
-            <PasswordInput
-              label={t('login.password')}
-              placeholder={t('login.password')}
-              required
-              error={authFailed}
-              disabled={form.isSubmitting}
-              {...form.getInputProps('password')}
-            />
-            {authFailed && (
-              <Alert color="red" variant="light">
-                {t('login.authFailed')}
-              </Alert>
-            )}
-            <Button
-              type="submit"
-              fullWidth
-              mt="md"
-              loading={form.isSubmitting}
-            >
-              {t('login.submit')}
-            </Button>
-          </Stack>
-        </form>
-
-        <Text ta="center" mt="md" size="sm">
-          {`${t('login.noAccount')} `}
-          <Anchor component={Link} to="/signup">
-            {t('login.signupLink')}
-          </Anchor>
-        </Text>
-      </Paper>
-    </Container>
+      <Text ta="center" mt="md" size="sm">
+        {`${t('login.noAccount')} `}
+        <Anchor component={Link} to="/signup">
+          {t('login.signupLink')}
+        </Anchor>
+      </Text>
+    </AuthLayout>
   );
 };
 
