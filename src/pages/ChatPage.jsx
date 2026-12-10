@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import filter from 'leo-profanity';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import filter from 'leo-profanity';
 import {
   Container,
   Group,
@@ -38,6 +38,11 @@ const ChatPage = () => {
   const queryClient = useQueryClient();
   const inputRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const currentChannelIdRef = useRef(currentChannelId);
+
+  useEffect(() => {
+    currentChannelIdRef.current = currentChannelId;
+  }, [currentChannelId]);
 
   const {
     data: channels = [],
@@ -126,7 +131,7 @@ const ChatPage = () => {
       queryClient.setQueryData(['messages'], (old = []) => (
         old.filter((msg) => msg.channelId !== id)
       ));
-      if (useUiStore.getState().currentChannelId === id) {
+      if (currentChannelIdRef.current === id) {
         setCurrentChannelId(defaultChannelId);
       }
     };

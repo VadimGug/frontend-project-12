@@ -10,6 +10,8 @@ import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import App from './App.jsx';
 import SocketContext from './context/SocketContext.js';
+import { createAuthStore, AuthStoreContext } from './store/authStore.js';
+import { createUiStore, UiStoreContext } from './store/uiStore.js';
 import ru from './locales/ru.js';
 
 const init = async (socket) => {
@@ -39,19 +41,25 @@ const init = async (socket) => {
     });
 
   const queryClient = new QueryClient();
+  const authStore = createAuthStore();
+  const uiStore = createUiStore();
 
   return (
     <Sentry.ErrorBoundary fallback={<p>Произошла ошибка</p>}>
-      <I18nextProvider i18n={i18n}>
-        <SocketContext.Provider value={socket}>
-          <QueryClientProvider client={queryClient}>
-            <MantineProvider>
-              <Notifications position="top-right" />
-              <App />
-            </MantineProvider>
-          </QueryClientProvider>
-        </SocketContext.Provider>
-      </I18nextProvider>
+      <AuthStoreContext.Provider value={authStore}>
+        <UiStoreContext.Provider value={uiStore}>
+          <I18nextProvider i18n={i18n}>
+            <SocketContext.Provider value={socket}>
+              <QueryClientProvider client={queryClient}>
+                <MantineProvider>
+                  <Notifications position="top-right" />
+                  <App />
+                </MantineProvider>
+              </QueryClientProvider>
+            </SocketContext.Provider>
+          </I18nextProvider>
+        </UiStoreContext.Provider>
+      </AuthStoreContext.Provider>
     </Sentry.ErrorBoundary>
   );
 };
