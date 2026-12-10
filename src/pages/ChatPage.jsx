@@ -211,7 +211,8 @@ const ChatPage = () => {
                         style={{ flex: 1, minWidth: 0 }}
                       >
                         <Text truncate="end" size="sm">
-                          {`# ${channel.name}`}
+                          <Text span># </Text>
+                          <Text span>{channel.name}</Text>
                         </Text>
                       </Button>
                       {channel.removable && (
