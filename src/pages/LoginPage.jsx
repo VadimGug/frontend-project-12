@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import * as yup from 'yup';
 import {
   TextInput,
   PasswordInput,
@@ -16,6 +17,7 @@ import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import routes from '../api/routes.js';
+import yupResolver from '../utils/yupResolver.js';
 
 const LoginPage = () => {
   const { t } = useTranslation();
@@ -34,11 +36,17 @@ const LoginPage = () => {
     }
   }, [authFailed]);
 
+  const validationSchema = yup.object().shape({
+    username: yup.string().trim().required(t('validation.required')),
+    password: yup.string().required(t('validation.required')),
+  });
+
   const form = useForm({
     initialValues: {
       username: '',
       password: '',
     },
+    validate: yupResolver(validationSchema),
   });
 
   const handleSubmit = async (values) => {
@@ -67,7 +75,7 @@ const LoginPage = () => {
             ref={inputRef}
             label={t('login.username')}
             placeholder={t('login.username')}
-            error={authFailed}
+            error={form.errors.username || authFailed}
             disabled={form.isSubmitting}
             {...form.getInputProps('username')}
           />
@@ -75,7 +83,7 @@ const LoginPage = () => {
             label={t('login.password')}
             placeholder={t('login.password')}
             withAsterisk={false}
-            error={authFailed}
+            error={form.errors.password || authFailed}
             disabled={form.isSubmitting}
             {...form.getInputProps('password')}
           />

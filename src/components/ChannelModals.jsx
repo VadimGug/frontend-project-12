@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import * as yup from 'yup';
 import {
   Modal,
   TextInput,
@@ -15,6 +16,7 @@ import filter from 'leo-profanity';
 import useAuthStore from '../store/authStore.js';
 import useUiStore, { defaultChannelId } from '../store/uiStore.js';
 import { addChannel, renameChannel, removeChannel } from '../api/chatApi.js';
+import yupResolver from '../utils/yupResolver.js';
 
 const ChannelFormModal = ({
   title,
@@ -37,20 +39,19 @@ const ChannelFormModal = ({
     }, 0);
   }, [selectOnFocus]);
 
+  const validationSchema = yup.object().shape({
+    name: yup
+      .string()
+      .trim()
+      .required(t('validation.channelLength'))
+      .min(3, t('validation.channelLength'))
+      .max(20, t('validation.channelLength'))
+      .notOneOf(existingNames, t('validation.channelUnique')),
+  });
+
   const form = useForm({
     initialValues: { name: initialName },
-    validate: {
-      name: (value) => {
-        const trimmed = value.trim();
-        if (trimmed.length < 3 || trimmed.length > 20) {
-          return t('validation.channelLength');
-        }
-        if (existingNames.includes(trimmed)) {
-          return t('validation.channelUnique');
-        }
-        return null;
-      },
-    },
+    validate: yupResolver(validationSchema),
   });
 
   const mutation = useMutation({

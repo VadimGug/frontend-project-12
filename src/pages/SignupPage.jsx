@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
+import * as yup from 'yup';
 import {
   TextInput,
   PasswordInput,
@@ -14,6 +15,7 @@ import { notifications } from '@mantine/notifications';
 import useAuthStore from '../store/authStore.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import routes from '../api/routes.js';
+import yupResolver from '../utils/yupResolver.js';
 
 const SignupPage = () => {
   const { t } = useTranslation();
@@ -32,6 +34,23 @@ const SignupPage = () => {
     }
   }, [registrationFailed]);
 
+  const validationSchema = yup.object().shape({
+    username: yup
+      .string()
+      .trim()
+      .required(t('validation.required'))
+      .min(3, t('validation.usernameLength'))
+      .max(20, t('validation.usernameLength')),
+    password: yup
+      .string()
+      .required(t('validation.required'))
+      .min(6, t('validation.passwordLength')),
+    confirmPassword: yup
+      .string()
+      .required(t('validation.required'))
+      .oneOf([yup.ref('password')], t('validation.passwordMatch')),
+  });
+
   const form = useForm({
     initialValues: {
       username: '',
@@ -39,30 +58,7 @@ const SignupPage = () => {
       confirmPassword: '',
     },
     validateInputOnBlur: true,
-    validate: {
-      username: (value) => {
-        const trimmed = value.trim();
-        if (!trimmed) return t('validation.required');
-        if (trimmed.length < 3 || trimmed.length > 20) {
-          return t('validation.usernameLength');
-        }
-        return null;
-      },
-      password: (value) => {
-        if (!value) return t('validation.required');
-        if (value.length < 6) {
-          return t('validation.passwordLength');
-        }
-        return null;
-      },
-      confirmPassword: (value, values) => {
-        if (!value) return t('validation.required');
-        if (value !== values.password) {
-          return t('validation.passwordMatch');
-        }
-        return null;
-      },
-    },
+    validate: yupResolver(validationSchema),
   });
 
   const handleSubmit = async ({ username, password }) => {
