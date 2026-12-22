@@ -32,6 +32,7 @@ const ChatPage = () => {
   const currentChannelId = useUiStore((state) => state.currentChannelId);
   const setCurrentChannelId = useUiStore((state) => state.setCurrentChannelId);
   const openModal = useUiStore((state) => state.openModal);
+  const modalType = useUiStore((state) => state.modalInfo.type);
 
   const socket = useSocket();
   const queryClient = useQueryClient();
@@ -149,8 +150,12 @@ const ChatPage = () => {
   }, [socket, queryClient, setCurrentChannelId]);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, [activeChannelId]);
+    if (!isChannelsLoading && !isMessagesLoading && !modalType) {
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
+    }
+  }, [activeChannelId, isChannelsLoading, isMessagesLoading, modalType]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -176,15 +181,27 @@ const ChatPage = () => {
   }
 
   return (
-    <Container fluid p="md">
-      <Paper withBorder shadow="sm" radius="md" h="calc(100vh - 92px)">
-        <Grid h="100%" gutter={0}>
+    <Container fluid p="md" h="calc(100vh - 60px)" style={{ overflow: 'hidden' }}>
+      <Paper
+        withBorder
+        shadow="sm"
+        radius="md"
+        h="100%"
+        style={{ overflow: 'hidden' }}
+      >
+        <Grid h="100%" gutter={0} styles={{ inner: { height: '100%' } }}>
           {/* Левая колонка: список каналов */}
           <Grid.Col
             span={{ base: 4, sm: 3 }}
-            style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}
+            h="100%"
+            style={{
+              borderRight: '1px solid var(--mantine-color-gray-3)',
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: 0,
+            }}
           >
-            <Stack p="md" gap="xs">
+            <Stack p="md" gap="xs" h="100%" style={{ minHeight: 0 }}>
               <Group justify="space-between">
                 <Text fw={700} size="sm" c="dimmed">
                   {t('chat.channelsTitle')}
@@ -198,7 +215,7 @@ const ChatPage = () => {
                 </Button>
               </Group>
 
-              <ScrollArea h="calc(100vh - 160px)">
+              <ScrollArea style={{ flex: 1, minHeight: 0 }}>
                 <Stack gap={4}>
                   {channels.map((channel) => (
                     <Group key={channel.id} gap={4} wrap="nowrap">
@@ -249,8 +266,16 @@ const ChatPage = () => {
           </Grid.Col>
 
           {/* Правая колонка: сообщения и форма */}
-          <Grid.Col span={{ base: 8, sm: 9 }}>
-            <Stack h="100%" justify="space-between" p="md">
+          <Grid.Col
+            span={{ base: 8, sm: 9 }}
+            h="100%"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: 0,
+            }}
+          >
+            <Stack h="100%" justify="space-between" p="md" style={{ minHeight: 0 }}>
               <div>
                 <Text fw={700} truncate="end">
                   {`# ${activeChannel?.name || ''}`}
@@ -260,7 +285,7 @@ const ChatPage = () => {
                 </Text>
               </div>
 
-              <ScrollArea style={{ flex: 1 }}>
+              <ScrollArea style={{ flex: 1, minHeight: 0 }}>
                 <Stack gap="xs">
                   {currentMessages.map((msg) => (
                     <div key={msg.id} style={{ overflowWrap: 'anywhere' }}>
@@ -277,7 +302,8 @@ const ChatPage = () => {
               <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Group gap="xs">
                   <TextInput
-                    ref={inputRef}
+                  ref={inputRef}
+                    autoFocus
                     placeholder={t('chat.messagePlaceholder')}
                     aria-label={t('chat.messageAriaLabel')}
                     style={{ flex: 1 }}
